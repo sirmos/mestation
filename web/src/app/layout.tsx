@@ -11,7 +11,7 @@ import Header from "@/components/Header";
 import CurrencyPicker from "@/components/CurrencyPicker";
 import { ADDRESSES } from "@/lib/contracts";
 import { BRAND } from "@/lib/brand";
-import { LINKS } from "@/lib/links";
+import { LINKS, explorerAddress } from "@/lib/links";
 
 const display = Newsreader({
   subsets: ["latin"],
@@ -54,7 +54,7 @@ export default function RootLayout({
                   GitHub
                 </a>
                 <a
-                  href={`${LINKS.explorer}/address/${ADDRESSES.elyMarket}`}
+                  href={explorerAddress(ADDRESSES.elyMarket)}
                   target="_blank"
                   rel="noreferrer"
                 >

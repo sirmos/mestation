@@ -47,7 +47,7 @@ Done today:
 In progress, not built yet:
 
 - **ME ID**: verified badges on profiles and deals, and a verified-only option for reviews.
-- **A verified-juror panel** for disputes in place of a single referee.
+- **A verified-juror panel** for disputes. The contract is deployed and tested but not active yet, so the deployer is still the referee. The app screens and the switch come next.
 - **An ME Pass mini-program**, and possibly its own RollApp.
 
 ## Contracts on ME Hub testnet
@@ -60,6 +60,7 @@ Deployed on 2026-11-27 (UTC) from `0x8906Ea5ed7C01a80CcF3092dC69B81a8B702e13a`. 
 | ElyPay (payment links) | `0x40Eb540D95F56FBb03d8d08042fc34A7700f79F1` |
 | ElyMarketV2 (profiles, escrow deals, disputes) | `0x9dC04C90e6A3A0b6689B4238d9808311D2215738` |
 | ReputationRegistry (reviews) | `0xAdf9FbD78865292DF35970182F62FEe19ee265e5` |
+| JurorPanel (three-juror dispute panel, inactive) | `0x6296572538E23B0d869927E7B36EC0f2BD3aed35` |
 
 Network details: chain ID `400`, HTTPS RPC `https://beta-hub-8545.explorer-testnet.me`, explorer https://www.explorer-testnet.me/, native token MEC (18 decimals on the EVM side).
 
@@ -125,7 +126,7 @@ Create a Supabase project, run `supabase/schema.sql` in its SQL Editor, and put 
 
 ## Tests
 
-`npx hardhat test` runs 56 tests: payment links and fees, the first market, escrow deals, disputes and referee rules, handles, safety checks (double release, refunds, bad amounts and deadlines, owner-only settings, fee limits), and the reputation registry (one review per finished deal, customer only, rating limits, identity gate, minimum amount).
+`npx hardhat test` runs 68 tests: payment links and fees, the first market, escrow deals, disputes and referee rules, handles, safety checks (double release, refunds, bad amounts and deadlines, owner-only settings, fee limits), the reputation registry (one review per finished deal, customer only, rating limits, identity gate, minimum amount), and the juror panel (distinct jurors who are not the sides of the deal, one vote each, median ruling, deadlines, funds never stuck).
 
 ## Fees and roles
 

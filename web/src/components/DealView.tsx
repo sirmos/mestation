@@ -26,6 +26,7 @@ import DealChat from "./DealChat";
 import LocalPrice from "./LocalPrice";
 import { ReviewPanel } from "./Reviews";
 import DealTimeline from "./DealTimeline";
+import DisputeCase from "./DisputeCase";
 
 const ZERO = "0x0000000000000000000000000000000000000000";
 
@@ -474,6 +475,8 @@ export default function DealView({ id }: { id: string }) {
       {chatRole && <DealChat dealId={id} role={chatRole} status={status} />}
 
       <ReviewPanel dealId={dealId} customer={customer} provider={provider} status={status} />
+
+      <DisputeCase dealId={dealId} status={status} />
 
       <DealTimeline dealId={id} />
 

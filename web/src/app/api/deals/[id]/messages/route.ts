@@ -88,6 +88,12 @@ export async function POST(req: Request, ctx: Ctx) {
   }
 
   const { role, status } = await roleFor(BigInt(id), address);
+  if (role === "juror") {
+    return Response.json(
+      { error: "read_only", message: "Jurors can read the evidence but cannot write in the chat." },
+      { status: 403 }
+    );
+  }
   if (!role) return Response.json({ error: "forbidden" }, { status: 403 });
 
   const input = await req.json().catch(() => null);

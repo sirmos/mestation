@@ -4,6 +4,7 @@ import type { Address } from "viem";
 import { AUTH_LIFETIME_SECONDS, parseAuthMessage } from "./auth";
 import { meTestnet } from "./chain";
 import { ADDRESSES, elyMarketAbi } from "./contracts";
+import { PANEL_ADDRESS, panelAbi } from "./panel";
 
 const ZERO = "0x0000000000000000000000000000000000000000";
 
@@ -69,10 +70,11 @@ export async function verifyRequest(req: Request): Promise<Address | null> {
   }
 }
 
-export type Role = "customer" | "provider" | "referee";
+export type Role = "customer" | "provider" | "referee" | "juror";
 
 // Works out who this wallet is in a deal, using the chain as the source of truth.
-// The referee only gets access while a dispute is open or after it is resolved.
+// The referee and the jurors only get access while a dispute is open or after it
+// is resolved. Jurors can read the evidence but cannot write.
 export async function roleFor(
   id: bigint,
   address: Address
@@ -101,6 +103,23 @@ export async function roleFor(
       functionName: "referee",
     });
     if (referee.toLowerCase() === me) return { role: "referee", status };
+
+    // A juror drawn for this deal's case may read its evidence.
+    if (PANEL_ADDRESS.toLowerCase() !== ZERO) {
+      try {
+        const c = await chainClient.readContract({
+          address: PANEL_ADDRESS,
+          abi: panelAbi,
+          functionName: "getCase",
+          args: [id],
+        });
+        if (c[0].some((j) => j.toLowerCase() === me)) {
+          return { role: "juror", status };
+        }
+      } catch {
+        // The panel could not be read. No extra access.
+      }
+    }
   }
 
   return { role: null, status };

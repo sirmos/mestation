@@ -51,7 +51,7 @@ function signerFor(ctx, address) {
 
 describe("JurorPanel", function () {
   it("lets the owner add and remove jurors", async function () {
-    const { panel, stranger, jurors } = await setup(0);
+    const { panel, stranger } = await setup(0);
     const [a, b] = await ethers.getSigners().then((s) => s.slice(5, 7));
 
     await panel.addJuror(a.address);
@@ -67,7 +67,6 @@ describe("JurorPanel", function () {
     expect(await panel.jurorCount()).to.equal(1n);
     expect(await panel.isJuror(a.address)).to.equal(false);
     expect(await panel.isJuror(b.address)).to.equal(true);
-    expect(jurors.length).to.equal(0);
   });
 
   it("lets a verified person join only when an identity gate is set", async function () {
@@ -191,15 +190,19 @@ describe("JurorPanel", function () {
     await expect(panel.finalize(id)).to.be.revertedWith("Already finalized");
   });
 
-  it("settles on the votes cast once the deadline has passed", async function () {
+  it("settles on two votes once the deadline has passed", async function () {
     const ctx = await setup(4);
     const { panel, usdc, customer, provider } = ctx;
     const id = await disputedDeal(ctx);
     await panel.openCase(id);
 
-    const [first] = (await panel.getCase(id)).panel;
-    await panel.connect(signerFor(ctx, first)).vote(id, 2500);
+    expect(await panel.MIN_VOTES()).to.equal(2n);
 
+    const picked = [...(await panel.getCase(id)).panel].map((a) => signerFor(ctx, a));
+    await panel.connect(picked[0]).vote(id, 2000);
+    await panel.connect(picked[1]).vote(id, 3000);
+
+    // Two of three votes are in, but the deadline has not passed.
     await expect(panel.finalize(id)).to.be.revertedWith("Waiting for votes");
 
     await time.increase(DAY + 1);
@@ -208,9 +211,34 @@ describe("JurorPanel", function () {
     const customerBefore = await usdc.balanceOf(customer.address);
     await panel.finalize(id);
 
-    // 25 USDC for the provider minus the 0.5% fee, 75 USDC back to the customer.
+    // The average of 2000 and 3000 is 2500: 25 USDC for the provider minus the
+    // 0.5% fee, 75 USDC back to the customer.
     expect((await usdc.balanceOf(provider.address)) - providerBefore).to.equal(24_875_000n);
     expect((await usdc.balanceOf(customer.address)) - customerBefore).to.equal(75_000_000n);
+  });
+
+  it("does not let one juror decide alone", async function () {
+    const ctx = await setup(4);
+    const { panel, market, usdc, customer, provider } = ctx;
+    const id = await disputedDeal(ctx);
+    await panel.openCase(id);
+
+    const [first] = (await panel.getCase(id)).panel;
+    await panel.connect(signerFor(ctx, first)).vote(id, 9000);
+
+    await time.increase(DAY + 1);
+    await expect(panel.finalize(id)).to.be.revertedWith("Waiting for votes");
+
+    // The market's own timeout split still protects the money.
+    await time.increase(14 * DAY);
+    const providerBefore = await usdc.balanceOf(provider.address);
+    const customerBefore = await usdc.balanceOf(customer.address);
+    await market.resolveAfterTimeout(id);
+
+    expect((await usdc.balanceOf(provider.address)) - providerBefore).to.equal(49_750_000n);
+    expect((await usdc.balanceOf(customer.address)) - customerBefore).to.equal(50_000_000n);
+    const d = await market.deals(id);
+    expect(d.status).to.equal(6n); // Resolved
   });
 
   it("blocks voting after the deadline", async function () {
@@ -235,7 +263,6 @@ describe("JurorPanel", function () {
     await time.increase(DAY + 1);
     await expect(panel.finalize(id)).to.be.revertedWith("Waiting for votes");
 
-    // The market's own timeout split still works.
     await time.increase(14 * DAY);
     await market.resolveAfterTimeout(id);
     const d = await market.deals(id);

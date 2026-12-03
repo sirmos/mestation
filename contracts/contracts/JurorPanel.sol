@@ -34,6 +34,7 @@ interface IPanelIdentity {
 /// money never stays stuck.
 contract JurorPanel is Ownable {
     uint256 public constant PANEL_SIZE = 3;
+    uint256 public constant MIN_VOTES = 2;
     uint8 private constant STATUS_DISPUTED = 5;
 
     struct Case {
@@ -191,13 +192,14 @@ contract JurorPanel is Ownable {
     }
 
     /// @notice Anyone can settle the case once all three jurors have voted, or
-    /// after the deadline if at least one has.
+    /// after the deadline if at least two have. With fewer votes the market's own
+    /// timeout split applies, so one juror can never decide a case alone.
     function finalize(uint256 dealId) external {
         Case storage c = _cases[dealId];
         require(c.openedAt != 0, "No case");
         require(!c.finalized, "Already finalized");
         require(
-            c.votes == PANEL_SIZE || (block.timestamp > c.voteDeadline && c.votes > 0),
+            c.votes == PANEL_SIZE || (block.timestamp > c.voteDeadline && c.votes >= MIN_VOTES),
             "Waiting for votes"
         );
 

@@ -1,5 +1,6 @@
 const hre = require("hardhat");
 const fs = require("fs");
+const path = require("path");
 
 async function main() {
   const [deployer] = await hre.ethers.getSigners();
@@ -36,7 +37,16 @@ async function main() {
     `deployments/${hre.network.name}-jurorPanel.json`,
     JSON.stringify(out, null, 2)
   );
+
+  // Tell the web app where the panel is.
+  const generated = path.join("..", "web", "src", "lib", "panelAddress.generated.ts");
+  fs.writeFileSync(
+    generated,
+    `// Written by contracts/scripts/deployJurorPanel.js. Do not edit by hand.\nexport const PANEL_ADDRESS_VALUE = "${address}";\n`
+  );
+
   console.log(out);
+  console.log("Wrote", generated);
   console.log(
     "The panel is NOT active yet. The deployer is still the referee. See setupJurorPanel.js."
   );

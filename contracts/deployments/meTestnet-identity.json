@@ -1,0 +1,8 @@
+{
+  "network": "meTestnet",
+  "chainId": 400,
+  "identity": "0x184416A1C7579e89326270b6Ce20bAF448151f77",
+  "attester": "0x37650AAA1583032D0Ba6A98aeF925A2096c457f3",
+  "deployer": "0x8906Ea5ed7C01a80CcF3092dC69B81a8B702e13a",
+  "deployedAt": "2026-12-05T14:11:10.640Z"
+}

@@ -14,6 +14,7 @@ import type { Address } from "viem";
 import { meTestnet } from "@/lib/chain";
 import { fetchEvents } from "@/lib/events";
 import { feeOverrides } from "@/lib/gas";
+import ReviewGateNotice from "./ReviewGateNotice";
 import { shortAddress } from "@/lib/market";
 import { REPUTATION_ADDRESS, reputationAbi } from "@/lib/reputation";
 
@@ -202,6 +203,8 @@ export function ReviewPanel({
               onChange={(e) => setComment(e.target.value)}
             />
           </div>
+
+          <ReviewGateNotice />
 
           {errorText && (
             <p className="notice" role="alert" style={{ marginTop: 12 }}>

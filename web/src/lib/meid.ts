@@ -5,10 +5,18 @@ const REST = (
   process.env.ME_REST_URL || "https://beta-hub-1317.explorer-testnet.me"
 ).replace(/\/$/, "");
 const TTL_MS = 60_000;
-const cache = new Map<string, { at: number; value: MeIdStatus }>();
 
-const NONE: MeIdStatus = { verified: false, tier: 0, level: null, checked: true };
-const UNKNOWN: MeIdStatus = { verified: false, tier: 0, level: null, checked: false };
+export type MeIdFull = { status: MeIdStatus; did: string | null };
+const cache = new Map<string, { at: number; value: MeIdFull }>();
+
+const NONE: MeIdFull = {
+  status: { verified: false, tier: 0, level: null, checked: true },
+  did: null,
+};
+const UNKNOWN: MeIdFull = {
+  status: { verified: false, tier: 0, level: null, checked: false },
+  did: null,
+};
 
 // The registry knows accounts by their me1... address.
 function registryAddress(input: string): string | null {
@@ -49,20 +57,23 @@ async function ask(path: string): Promise<Answer | null> {
   }
 }
 
-function fromInfo(info: Record<string, unknown>): MeIdStatus {
+function fromInfo(info: Record<string, unknown>): MeIdFull {
   if (String(info.status ?? "") !== "DID_STATUS_ACTIVE") return NONE;
   const level = String(info.kycLevel ?? "");
-  return { verified: true, tier: tierOf(level), level: level || null, checked: true };
+  return {
+    status: { verified: true, tier: tierOf(level), level: level || null, checked: true },
+    did: info.did ? String(info.did) : null,
+  };
 }
 
-export async function lookupMeId(input: string): Promise<MeIdStatus> {
+export async function lookupMeIdFull(input: string): Promise<MeIdFull> {
   const me = registryAddress(input);
   if (!me) return NONE;
 
   const hit = cache.get(me);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.value;
 
-  let value: MeIdStatus;
+  let value: MeIdFull;
 
   // 1. The wallet is itself registered.
   const direct = await ask(`/metaearth/did/did?address=${me}`);
@@ -76,6 +87,10 @@ export async function lookupMeId(input: string): Promise<MeIdStatus> {
     value = UNKNOWN;
   }
 
-  if (value.checked) cache.set(me, { at: Date.now(), value });
+  if (value.status.checked) cache.set(me, { at: Date.now(), value });
   return value;
+}
+
+export async function lookupMeId(input: string): Promise<MeIdStatus> {
+  return (await lookupMeIdFull(input)).status;
 }

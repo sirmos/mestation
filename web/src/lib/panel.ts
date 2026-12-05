@@ -14,6 +14,8 @@ export const MIN_VOTES = 2;
 export const panelAbi = parseAbi([
   "function jurorCount() view returns (uint256)",
   "function isJuror(address) view returns (bool)",
+  "function identityGate() view returns (address)",
+  "function joinPanel()",
   "function voteSeconds() view returns (uint64)",
   "function getCase(uint256 dealId) view returns (address[3] panel, bool[3] voted, uint16[3] shares, uint8 votes, uint64 voteDeadline, bool finalized)",
   "function openCase(uint256 dealId)",

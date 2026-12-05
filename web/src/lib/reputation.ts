@@ -13,5 +13,6 @@ export const reputationAbi = parseAbi([
   "function reviewCount(address) view returns (uint32)",
   "function ratingSum(address) view returns (uint64)",
   "function averageRatingX100(address provider) view returns (uint256)",
+  "function identityGate() view returns (address)",
   "event ReviewPosted(uint256 indexed dealId, address indexed provider, address indexed customer, uint8 rating, string comment)",
 ]);

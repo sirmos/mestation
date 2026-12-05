@@ -139,24 +139,25 @@ export default function Home() {
                 In a deal, the customer&apos;s payment waits in a contract. It
                 is released when the work is confirmed, paid out automatically
                 after the review time, or refunded if nothing is delivered. If
-                there is a disagreement, both sides add evidence and a referee
-                decides.
+                there is a disagreement, both sides add evidence and three
+                jurors drawn from a panel decide.
               </p>
             </div>
             <div className="why-item">
               <h3>Reviews tied to real jobs</h3>
               <p>
                 Only the customer of a finished deal can review it, and only
-                once. The reputation contract is deployed on ME Hub testnet,
-                and the review screens are being added.
+                once. Reviews are saved on the chain and shown on the
+                provider&apos;s profile.
               </p>
             </div>
             <div className="why-item">
               <h3>Built around ME</h3>
               <p>
-                MEStation runs on the Meta Earth Hub testnet. Support for ME ID
-                verified profiles and an ME Pass mini-program is in
-                development.
+                MEStation runs on the Meta Earth Hub testnet and reads ME ID
+                from the Hub&apos;s registry, so profiles and deals show an ME
+                ID badge. The testnet ME ID is a simulation, not an identity
+                check. Next up: contracts that check ME ID themselves.
               </p>
             </div>
           </div>

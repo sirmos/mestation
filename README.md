@@ -48,7 +48,7 @@ Done today:
 In progress, not built yet:
 
 - **ME ID in the contracts**: the app reads the registry today, but contracts cannot read it yet. A signed attestation, verified-only reviews and a jury pool that verified people can join come next.
-- **A verified-juror panel** for disputes. The contract is deployed and tested but not active yet, so the deployer is still the referee. The app screens and the switch come next.
+- **Verified jurors**: the panel is live (three jurors per dispute, two votes to rule), but the owner chooses the pool. Letting verified ME ID holders join it needs the contracts to check ME ID.
 - **An ME Pass mini-program**, and possibly its own RollApp.
 
 ## Contracts on ME Hub testnet
@@ -61,7 +61,7 @@ Deployed on 2026-11-27 (UTC) from `0x8906Ea5ed7C01a80CcF3092dC69B81a8B702e13a`. 
 | ElyPay (payment links) | `0x40Eb540D95F56FBb03d8d08042fc34A7700f79F1` |
 | ElyMarketV2 (profiles, escrow deals, disputes) | `0x9dC04C90e6A3A0b6689B4238d9808311D2215738` |
 | ReputationRegistry (reviews) | `0xAdf9FbD78865292DF35970182F62FEe19ee265e5` |
-| JurorPanel (three-juror dispute panel, inactive) | `0x23A7D30cC15791567B124A92976DaD1B6800e639` |
+| JurorPanel (three-juror dispute panel) | `0x23A7D30cC15791567B124A92976DaD1B6800e639` |
 
 Network details: chain ID `400`, HTTPS RPC `https://beta-hub-8545.explorer-testnet.me`, explorer https://www.explorer-testnet.me/, native token MEC (18 decimals on the EVM side).
 
@@ -140,8 +140,8 @@ Not done yet: contracts cannot read ME ID today, so nothing on the chain depends
 ## Fees and roles
 
 - A **0.5% fee** is taken from payments (the contracts cap it at 1%). It is the project's revenue, and it is paid in the test token, so it has no value on this testnet.
-- The fee goes to a **treasury address** set at deployment. Today that is the deployer wallet, `0x8906Ea5ed7C01a80CcF3092dC69B81a8B702e13a`, which is also the contract **owner** and the **referee** for disputes. The owner can change the fee (up to 1%), the treasury, the referee and the review limits. It cannot move money held in a deal.
-- A single referee is a trust assumption. The planned verified-juror panel is meant to replace it.
+- The fee goes to a **treasury address** set at deployment. Today that is the deployer wallet, `0x8906Ea5ed7C01a80CcF3092dC69B81a8B702e13a`, which is also the contract **owner**. Disputes are decided by the juror panel, whose jurors the owner adds for now. The owner can change the fee (up to 1%), the treasury, the referee and the review limits. It cannot move money held in a deal.
+- The juror pool is a trust assumption while the owner picks the jurors. ME ID is meant to open it up.
 
 ## Security and privacy
 

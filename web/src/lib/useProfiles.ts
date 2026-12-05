@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Address } from "viem";
+import { fetchMeIds } from "./useVerified";
 
 export type ProfileCard = {
   address: Address;
@@ -12,10 +13,12 @@ export type ProfileCard = {
   city: string;
   jobs: number;
   fromPrice: bigint | null;
+  verified: boolean;
+  meIdTier: number;
 };
 
-// The directory comes ready-made from our own server, in one request.
-// If a refresh fails it keeps the last good list.
+// The directory comes ready-made from our own server, in one request, with the
+// ME ID status of each wallet added. If a refresh fails it keeps the last good list.
 export function useProfiles() {
   const [profiles, setProfiles] = useState<ProfileCard[] | null>(null);
   const [error, setError] = useState("");
@@ -31,7 +34,7 @@ export function useProfiles() {
         const json = await res.json();
         if (cancelled) return;
 
-        const list: ProfileCard[] = (json.profiles ?? []).map(
+        const base: ProfileCard[] = (json.profiles ?? []).map(
           (p: Record<string, string | number | null>) => ({
             address: String(p.address) as Address,
             name: String(p.name),
@@ -41,14 +44,25 @@ export function useProfiles() {
             city: String(p.city ?? ""),
             jobs: Number(p.jobs ?? 0),
             fromPrice: p.from_price ? BigInt(String(p.from_price)) : null,
+            verified: false,
+            meIdTier: 0,
           })
         );
 
         const behind = Number(json.latest) - Number(json.indexedTo);
-        if (list.length === 0 && behind > 5000) {
+        if (base.length === 0 && behind > 5000) {
           setError("The directory is catching up with the chain. Try again in a minute.");
           return;
         }
+
+        // Ask the ME ID registry which wallets are verified. If it cannot be
+        // reached, the cards simply show no badge.
+        const ids = await fetchMeIds(base.map((p) => p.address));
+        if (cancelled) return;
+        const list = base.map((p) => {
+          const s = ids[p.address.toLowerCase()];
+          return { ...p, verified: !!s?.verified, meIdTier: s?.tier ?? 0 };
+        });
 
         setProfiles(list);
         setError("");

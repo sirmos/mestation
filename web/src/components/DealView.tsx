@@ -27,6 +27,7 @@ import LocalPrice from "./LocalPrice";
 import { ReviewPanel } from "./Reviews";
 import DealTimeline from "./DealTimeline";
 import DisputeCase from "./DisputeCase";
+import { VerifiedFor } from "./VerifiedBadge";
 
 const ZERO = "0x0000000000000000000000000000000000000000";
 
@@ -386,12 +387,12 @@ export default function DealView({ id }: { id: string }) {
         <dl className="inv-rows">
           <div className="row">
             <dt>Customer</dt>
-            <dd title={customer}>{shortAddress(customer)}</dd>
+            <dd title={customer}>{shortAddress(customer)} <VerifiedFor address={customer} /></dd>
           </div>
           <div className="row">
             <dt>Provider</dt>
             <dd>
-              <Link href={`/u/${provider}`}>{shortAddress(provider)}</Link>
+              <Link href={`/u/${provider}`}>{shortAddress(provider)}</Link> <VerifiedFor address={provider} />
             </dd>
           </div>
           <div className="row">

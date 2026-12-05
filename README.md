@@ -43,10 +43,11 @@ Done today:
 - The app reaches the node through the **official HTTPS endpoint** published by the ME team, with the earlier HTTP node as a fallback.
 - A **0x to me1 address converter** (`/get-mec`) lets users claim test MEC from the official faucet, which asks for the Bech32 form.
 - Every step of a deal is listed on the deal page with its transaction hash.
+- Wallets with an active ME ID on the Hub testnet show an ME ID badge on profiles, deals and the directory. The app reads the Hub's ME ID registry (see below).
 
 In progress, not built yet:
 
-- **ME ID**: verified badges on profiles and deals, and a verified-only option for reviews.
+- **ME ID in the contracts**: the app reads the registry today, but contracts cannot read it yet. A signed attestation, verified-only reviews and a jury pool that verified people can join come next.
 - **A verified-juror panel** for disputes. The contract is deployed and tested but not active yet, so the deployer is still the referee. The app screens and the switch come next.
 - **An ME Pass mini-program**, and possibly its own RollApp.
 
@@ -127,6 +128,14 @@ Create a Supabase project, run `supabase/schema.sql` in its SQL Editor, and put 
 ## Tests
 
 `npx hardhat test` runs 69 tests: payment links and fees, the first market, escrow deals, disputes and referee rules, handles, safety checks (double release, refunds, bad amounts and deadlines, owner-only settings, fee limits), the reputation registry (one review per finished deal, customer only, rating limits, identity gate, minimum amount), and the juror panel (distinct jurors who are not the sides of the deal, one vote each, at least two votes to rule, median ruling, deadlines, funds never stuck).
+
+## ME ID (testnet-simulated)
+
+The app asks the Hub's REST endpoint whether a wallet has an active ME ID (`GET /metaearth/did/did?address=<me1 address>`, with a fallback lookup for bound sub-accounts) and shows an **ME ID** badge for wallets that do. The lookup runs on our server (`/api/meid`), is cached for a minute and never blocks a page: if the registry cannot be reached, no badge is shown.
+
+**This is the testnet ME ID.** ME describes it as a simulation for developers: it does not involve real legal identity verification. A badge here means "this wallet has an active testnet ME ID", not "this person was identified". Wallets get one from the Testnet ME ID tab of the ME faucet page.
+
+Not done yet: contracts cannot read ME ID today, so nothing on the chain depends on the badge.
 
 ## Fees and roles
 

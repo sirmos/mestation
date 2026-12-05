@@ -11,6 +11,7 @@ import Avatar from "./Avatar";
 import HirePanel from "./HirePanel";
 import LocalPrice from "./LocalPrice";
 import { ProfileReviews } from "./Reviews";
+import { VerifiedFor } from "./VerifiedBadge";
 
 export default function ProfileView({ address }: { address: Address }) {
   const { address: me } = useAccount();
@@ -129,6 +130,7 @@ export default function ProfileView({ address }: { address: Address }) {
 
         <div className="pv-head">
           <h1>{profile[0]}</h1>
+          <VerifiedFor address={address} />
           <p className="addr" title={address} style={{ marginTop: 4 }}>
             {handle ? `@${handle}` : shortAddress(address)}
           </p>

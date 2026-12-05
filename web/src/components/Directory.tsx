@@ -5,11 +5,13 @@ import { useState } from "react";
 import { CATEGORIES, money, shortAddress } from "@/lib/market";
 import { useProfiles } from "@/lib/useProfiles";
 import Avatar from "./Avatar";
+import { VerifiedPill } from "./VerifiedBadge";
 
 export default function Directory() {
   const { profiles, error, retry } = useProfiles();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
+  const [verifiedOnly, setVerifiedOnly] = useState(false);
 
   if (!profiles && error) {
     return (
@@ -41,9 +43,10 @@ export default function Directory() {
   const q = query.trim().toLowerCase().replace(/^@/, "");
   const shown = profiles.filter((p) => {
     const inCategory = category === "All" || p.category === category;
+    const okVerified = !verifiedOnly || p.verified;
     const text =
       `${p.name} ${p.handle} ${p.headline} ${p.city} ${p.category} ${p.address}`.toLowerCase();
-    return inCategory && (!q || text.includes(q));
+    return inCategory && okVerified && (!q || text.includes(q));
   });
 
   return (
@@ -69,10 +72,30 @@ export default function Directory() {
             </option>
           ))}
         </select>
+        <label
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+            whiteSpace: "nowrap",
+            color: "#E6F5F1",
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={verifiedOnly}
+            onChange={(e) => setVerifiedOnly(e.target.checked)}
+          />
+          Verified providers only
+        </label>
       </div>
 
       {shown.length === 0 ? (
-        <div className="empty">No matches. Try another word or category.</div>
+        <div className="empty">
+          {verifiedOnly
+            ? "No verified providers match. Turn off the switch to see everyone."
+            : "No matches. Try another word or category."}
+        </div>
       ) : (
         <div className="dir-grid">
           {shown.map((p) => (
@@ -80,7 +103,10 @@ export default function Directory() {
               <div className="pcard-top">
                 <Avatar address={p.address} name={p.name} />
                 <div>
-                  <h3>{p.name}</h3>
+                  <h3>
+                    {p.name}
+                    {p.verified && <VerifiedPill tier={p.meIdTier} />}
+                  </h3>
                   <span className="addr" title={p.address}>
                     {p.handle ? `@${p.handle}` : shortAddress(p.address)}
                   </span>

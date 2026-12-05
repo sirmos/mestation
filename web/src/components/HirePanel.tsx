@@ -26,6 +26,7 @@ import {
 import { bpsText, useFeeFor } from "@/lib/useDiscount";
 import DurationPicker from "./DurationPicker";
 import LocalPrice from "./LocalPrice";
+import { MeIdNote } from "./VerifiedBadge";
 
 const ZERO = "0x0000000000000000000000000000000000000000" as const;
 
@@ -293,6 +294,7 @@ export default function HirePanel({ provider, title, price, onClose }: Props) {
         </button>
       </div>
       <p className="hint">{title}</p>
+      <MeIdNote address={provider} />
 
       <DurationPicker
         id="deadline"

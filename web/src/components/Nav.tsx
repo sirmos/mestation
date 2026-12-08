@@ -13,6 +13,7 @@ const baseItems = [
   { href: "/profile", label: "Offer a service" },
   { href: "/dashboard", label: "Dashboard" },
   { href: "/verify", label: "Verify" },
+  { href: "/jury", label: "Jury" },
   { href: "/#how", label: "How it works" },
 ];
 

@@ -44,11 +44,15 @@ Done today:
 - A **0x to me1 address converter** (`/get-mec`) lets users claim test MEC from the official faucet, which asks for the Bech32 form.
 - Every step of a deal is listed on the deal page with its transaction hash.
 - Wallets with an active ME ID on the Hub testnet show an ME ID badge on profiles, deals and the directory. The app reads the Hub's ME ID registry (see below).
+- On-chain ME ID checks: a signed statement from MEStation's signer is verified by the `AttestedIdentity` contract.
+- Verified-only reviews: the review contract refuses a wallet without a current check.
+- Verified juror self-registration: a wallet with a current check can join the juror panel from the Verify page.
+- A Jury page that lists the dispute cases a juror was drawn for.
 
 In progress, not built yet:
 
-- **ME ID in the contracts**: the app reads the registry today, but contracts cannot read it yet. A signed attestation, verified-only reviews and a jury pool that verified people can join come next.
-- **Verified jurors**: the panel is live (three jurors per dispute, two votes to rule), but the owner chooses the pool. Letting verified ME ID holders join it needs the contracts to check ME ID.
+- **ME ID without our signer**: contracts cannot read the Hub's registry, so the on-chain check trusts a signer we run. If ME offers an on-chain read, the signer can go.
+- **Jury rewards**: jurors earn nothing yet. A share of the fee could pay them.
 - **An ME Pass mini-program**, and possibly its own RollApp.
 
 ## Contracts on ME Hub testnet
@@ -62,6 +66,7 @@ Deployed on 2026-11-27 (UTC) from `0x8906Ea5ed7C01a80CcF3092dC69B81a8B702e13a`. 
 | ElyMarketV2 (profiles, escrow deals, disputes) | `0x9dC04C90e6A3A0b6689B4238d9808311D2215738` |
 | ReputationRegistry (reviews) | `0xAdf9FbD78865292DF35970182F62FEe19ee265e5` |
 | JurorPanel (three-juror dispute panel) | `0x23A7D30cC15791567B124A92976DaD1B6800e639` |
+| AttestedIdentity (ME ID statements that contracts can check) | `0x184416A1C7579e89326270b6Ce20bAF448151f77` |
 
 Network details: chain ID `400`, HTTPS RPC `https://beta-hub-8545.explorer-testnet.me`, explorer https://www.explorer-testnet.me/, native token MEC (18 decimals on the EVM side).
 
@@ -74,7 +79,7 @@ The payments use a **test token we deployed ourselves**. It is not Circle's USDC
 3. Create a profile and a service under **Offer a service**.
 4. With a second wallet, open the profile, press **Get 1,000 test USDC**, and hire the service. Approve, then confirm the hire. The money is now held by the contract.
 5. As the provider, open the deal from the dashboard and mark it delivered. As the customer, release the payment.
-6. The customer sees a **Review** panel. Post a rating. It appears on the provider's profile.
+6. The customer sees a **Review** panel. Reviews need a wallet with a current ME ID check: request a testnet ME ID for the wallet on the Testnet ME ID tab of the ME faucet page, open **Verify** and press **Verify on-chain**, then post the rating. It appears on the provider's profile.
 7. Every step is listed under **On-chain record** on the deal page, with its transaction hash.
 
 ## Architecture
@@ -127,7 +132,7 @@ Create a Supabase project, run `supabase/schema.sql` in its SQL Editor, and put 
 
 ## Tests
 
-`npx hardhat test` runs 69 tests: payment links and fees, the first market, escrow deals, disputes and referee rules, handles, safety checks (double release, refunds, bad amounts and deadlines, owner-only settings, fee limits), the reputation registry (one review per finished deal, customer only, rating limits, identity gate, minimum amount), and the juror panel (distinct jurors who are not the sides of the deal, one vote each, at least two votes to rule, median ruling, deadlines, funds never stuck).
+`npx hardhat test` runs 78 tests: payment links and fees, the first market, escrow deals, disputes and referee rules, handles, safety checks (double release, refunds, bad amounts and deadlines, owner-only settings, fee limits), the reputation registry (one review per finished deal, customer only, rating limits, identity gate, minimum amount), and the juror panel (distinct jurors who are not the sides of the deal, one vote each, at least two votes to rule, median ruling, deadlines, funds never stuck), and the attested ME ID contract (signature checks, expiry, one wallet per ME ID, and its use as the gate for reviews and the jury).
 
 ## ME ID (testnet-simulated)
 
@@ -135,7 +140,9 @@ The app asks the Hub's REST endpoint whether a wallet has an active ME ID (`GET 
 
 **This is the testnet ME ID.** ME describes it as a simulation for developers: it does not involve real legal identity verification. A badge here means "this wallet has an active testnet ME ID", not "this person was identified". Wallets get one from the Testnet ME ID tab of the ME faucet page.
 
-Not done yet: contracts cannot read ME ID today, so nothing on the chain depends on the badge.
+**On-chain check.** Contracts cannot read the Hub's registry, so a signer run by MEStation checks it and signs a 24-hour statement (EIP-712) for a wallet. The wallet records that statement in the `AttestedIdentity` contract from the **Verify** page, and the contract verifies the signature. The reputation registry then refuses reviews from wallets without a current check, and the juror panel lets wallets with a check join the pool themselves. One ME ID can back only one wallet at a time.
+
+The honest limit: you trust the signing key until ME offers a way for contracts to read ME ID directly. The contract owner can rotate the key (`setAttester`), and a statement lasts 24 hours.
 
 ## Fees and roles
 
@@ -149,12 +156,14 @@ Not done yet: contracts cannot read ME ID today, so nothing on the chain depends
 - **Non-custodial.** Payment links never hold funds. Deals hold funds in the contract under fixed rules.
 - **Sign-in for chat** is a free message that moves no money. It names the website, expires after 4 hours, and is kept only in the browser tab.
 - **The RPC proxy** only forwards a fixed list of read methods and transaction broadcasting, and limits request size.
+- **The ME ID signer.** A key held by MEStation signs the ME ID statements. It can only vouch for ME ID status, the contract owner can rotate it (`setAttester`), and a statement lasts 24 hours.
+- **Jurors read, they do not write.** A drawn juror can read the evidence of their case but cannot message either side, so the parties cannot lobby the jury. The flip side is that a juror cannot ask for missing evidence, so both sides should add everything before the case is opened.
 - **Public by design:** profile fields (name, city, headline, bio, contact), handles, deals, payments and reviews are on the blockchain and cannot be deleted.
 - **Chat and files are private from other users but not end-to-end encrypted.** They are stored in Supabase, so the operator of the project can read them.
 
 ## Roadmap
 
-ME ID verified badges and verified-only reviews, a verified-juror panel for disputes, an ME Pass mini-program, an independent audit before any real money, and swapping the test token for a real stablecoin.
+Contracts that read ME ID without a signer we run, a work passport that sums up a provider's record, lower fees for ME ID-verified providers and MEC holders, an ME Pass test, jury rewards, an independent audit before any real money, and swapping the test token for a real stablecoin.
 
 ## Repository layout
 

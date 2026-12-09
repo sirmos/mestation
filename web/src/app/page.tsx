@@ -157,7 +157,7 @@ export default function Home() {
                 MEStation runs on the Meta Earth Hub testnet and reads ME ID
                 from the Hub&apos;s registry, so profiles and deals show an ME
                 ID badge. The testnet ME ID is a simulation, not an identity
-                check. Next up: contracts that check ME ID themselves.
+                check. Reviews and jury sign-up need a wallet whose ME ID a contract has checked.
               </p>
             </div>
           </div>

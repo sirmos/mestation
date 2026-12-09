@@ -11,6 +11,9 @@ export const roadmap = [
       "Disputes decided by a three-juror panel, with a 50/50 fallback so money never stays stuck",
       "Reviews tied to finished deals, with ratings on every profile",
       "ME ID badge from the Hub's registry (testnet ME ID, a simulation)",
+      "On-chain ME ID checks: signed statements that a contract verifies (AttestedIdentity)",
+      "Verified-only reviews: the review contract refuses wallets without a check",
+      "Verified juror self-registration: wallets with a check can join the panel",
       "On-chain record of every deal, plus an ME address converter and faucet helper",
     ],
   },
@@ -19,8 +22,7 @@ export const roadmap = [
     phase: "In development",
     status: "Next up",
     items: [
-      "Contracts that check ME ID, using a signed attestation",
-      "Verified-only reviews and a jury pool that verified people can join",
+      "Contracts that read ME ID directly, without our signer (needs support from ME)",
       "A work passport that sums up a provider's record in one place",
     ],
   },
@@ -29,8 +31,9 @@ export const roadmap = [
     phase: "Planned",
     status: "After the build",
     items: [
+      "Lower fees for ME ID-verified providers and MEC holders",
       "ME Pass: run MEStation inside the wallet people already use",
-      "Telegram and Discord alerts for deals",
+      "Jurors who earn a share of the fee",
       "Independent security audit before any real money",
     ],
   },
@@ -40,8 +43,8 @@ export const roadmap = [
     status: "Exploring",
     items: [
       "A real stablecoin instead of the test token",
-      "Jurors who earn a share of the fee",
       "Local currency to USDC through a licensed partner",
+      "Telegram and Discord alerts for deals",
     ],
   },
 ];

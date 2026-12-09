@@ -203,7 +203,7 @@ export default function DisputeCase({
       <div className="panel">
         <h2>Dispute panel</h2>
         <p className="panel-note">
-          This deal is in dispute. Three jurors drawn from the panel will decide
+          Add all your evidence in the chat before the case is opened: jurors can read it but cannot ask questions. This deal is in dispute. Three jurors drawn from the panel will decide
           how the money is split. Opening the case draws them, and anyone can do
           it.
         </p>
